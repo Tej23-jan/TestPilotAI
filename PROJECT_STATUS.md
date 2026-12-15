@@ -1,4 +1,4 @@
-﻿# TestPilotAI - Project Status
+# TestPilotAI - Project Status
 
 ## Project Goal
 
@@ -8,64 +8,48 @@ A practical website inspection and automated testing platform built with FastAPI
 
 ### Backend and API
 - FastAPI application initialized.
-- Home endpoint implemented and verified.
-- Health-check endpoint implemented and verified.
-- Website scan endpoint implemented.
-- Pydantic URL request validation.
-- Initial target URL security validation.
+- Home and health-check endpoints implemented.
+- Website scan endpoint with Pydantic URL validation.
+- Existing scan response structure preserved.
 
 ### Browser Automation
 - Playwright Chromium integration.
-- Website navigation and page title extraction.
-- HTTP response status extraction.
-- Screenshot generation.
-- Unique scan ID generation.
-- Browser console error collection.
-- JavaScript page error collection.
+- Website navigation and page title / HTTP status extraction.
+- Screenshot generation and unique scan IDs.
+- Browser console and JavaScript page error collection.
+- Structured extraction of buttons, links, inputs, textareas and selects.
+- Element attributes, text, visibility and enabled-state detection.
 
-### Structured Element Detection
-- Button detection.
-- Link detection.
-- Input detection.
-- Textarea detection.
-- Select dropdown detection.
-- HTML attribute extraction.
-- Element text extraction.
-- Visibility detection.
-- Enabled/disabled detection.
-
-### Security Verification
-- Valid HTTPS URL validation.
-- Localhost rejection.
-- Private IP rejection.
-- Invalid URL scheme rejection.
+### Security
+- HTTP and HTTPS scheme enforcement.
+- URL credential rejection.
+- Localhost and local-domain rejection.
+- Literal private and reserved IP rejection.
+- DNS resolution checks reject private, reserved or mixed public/private results.
+- Browser request guard validates every HTTP(S) navigation and resource request, including redirect hops.
+- Browser-local about:, blob: and data: resources remain supported.
 
 ### Testing
-- API home endpoint test passed.
-- Health endpoint test passed.
-- Website scan validation test passed.
-- Structured element detection test passed.
-- URL security tests passed.
-- Previously reported local test result: 7 passed, 1 non-blocking deprecation warning.
+- Existing API, browser automation and security tests retained.
+- Security tests cover public DNS, private IP literals, DNS-to-loopback, mixed DNS answers, DNS failure and malformed ports.
+- Local test execution is still required after pulling this milestone branch.
 
 ## Current Architecture
 
 - app/main.py: FastAPI endpoints.
-- app/security.py: Target URL validation.
-- app/automation.py: Playwright website inspection.
+- app/security.py: URL and DNS address validation.
+- app/automation.py: Playwright website inspection and outbound request guard.
 - tests/: API, security and automation tests.
 - reports/: Generated screenshots and reports.
 
-## Known Issues and Remaining Work
+## Known Issues and Security Limitations
 
-- Starlette/httpx TestClient deprecation warning.
-- Broken-link detection not implemented.
-- Image accessibility checks not implemented.
-- Form and field extraction not implemented.
-- Metadata validation not implemented.
+- DNS checks reduce SSRF risk, but a DNS time-of-check/time-of-use race can remain if a hostname changes its answer between validation and the browser's connection.
+- Strong production isolation should additionally restrict outbound network access at the operating-system, container or network layer.
+- TestClient deprecation warning may remain depending on installed Starlette/httpx versions.
+- Broken-link detection, image accessibility, form extraction and metadata validation are not implemented.
 - Browser timeout and failure scenarios need further testing.
-- Navigation and redirect security require further verification.
-- Concurrent scan handling not implemented.
+- Concurrent scan handling is not implemented.
 
 ## MVP Development Roadmap
 
@@ -73,8 +57,7 @@ A practical website inspection and automated testing platform built with FastAPI
 - Broken-link detection with HTTP status and request errors.
 - Images missing alt attributes.
 - Form and form-field extraction.
-- Page title validation.
-- Meta description and metadata validation.
+- Page title and metadata validation.
 - Improved JavaScript and console error reporting.
 
 ### Priority 2 - Reporting and Usability
@@ -85,24 +68,13 @@ A practical website inspection and automated testing platform built with FastAPI
 - README with setup, run, test and demo instructions.
 
 ### Future Development
-- Automated test generation.
-- Automated test execution.
-- Element interaction engine.
-- Failure analysis.
-- Next.js dashboard.
+- Automated test generation and execution.
+- Element interaction engine and failure analysis.
 - Scan history.
 - PostgreSQL integration.
 - Docker deployment.
-- AI integration.
-
-## Deferred Features
-
-These are not required for the first MVP:
-- Complex multi-agent architecture.
-- Large-scale concurrent scanning.
-- Full authentication system.
-- Advanced dashboard functionality.
-- Cloud infrastructure.
+- Optional AI-assisted analysis.
+- Next.js dashboard.
 
 ## Technical Decisions
 
@@ -116,20 +88,11 @@ These are not required for the first MVP:
 
 ## Repository Synchronization
 
-- Local development branch: main.
-- GitHub remote: origin/main.
-- Local commit before synchronization: 8b310d8.
-- GitHub commit before synchronization: 184e969.
-- Backup branch: backup-before-sync.
-- Local working code is the source of truth for the latest structured element detection implementation.
-- Preserve existing functionality when integrating future changes.
+- Development branch: milestone/ssrf-protection.
+- Base branch: main.
+- Preserve existing functionality and API response fields.
+- Merge this milestone only after local tests pass.
 
 ## Current Milestone
 
-Core browser inspection, structured element detection and initial URL security validation have been implemented and reported passing locally.
-
-## Next Implementation Milestone
-
-Complete the core website inspection engine, beginning with broken-link detection, followed by accessibility checks, form extraction and metadata validation.
-
-After core inspection, complete reporting, automated tests, documentation and the usable dashboard.
+Advanced URL and outbound browser request validation implemented on the milestone branch. Local Windows test execution and review are pending.
