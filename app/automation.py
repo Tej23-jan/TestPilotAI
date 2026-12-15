@@ -4,6 +4,7 @@ from uuid import uuid4
 
 from playwright.sync_api import sync_playwright
 
+from app.link_checker import check_page_links
 from app.security import validate_target_url
 
 
@@ -133,6 +134,9 @@ def inspect_website(url: str) -> dict:
             textareas = extract_elements(page, "textarea")
             selects = extract_elements(page, "select")
 
+            # Check unique HTTP(S) anchors; each redirect hop is validated.
+            link_results = check_page_links(page, links)
+
             # Preserve existing screenshot functionality
             page.screenshot(
                 path=str(screenshot_path),
@@ -150,7 +154,7 @@ def inspect_website(url: str) -> dict:
                 "links_found": len(links),
                 "inputs_found": len(inputs),
 
-                # New structured element information
+                # Structured element information
                 "elements": {
                     "buttons": buttons,
                     "links": links,
@@ -158,6 +162,9 @@ def inspect_website(url: str) -> dict:
                     "textareas": textareas,
                     "selects": selects
                 },
+
+                # New broken-link inspection fields
+                **link_results,
 
                 "console_errors": console_errors,
                 "page_errors": page_errors,
