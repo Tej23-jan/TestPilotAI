@@ -28,7 +28,7 @@ def check_page_links(
 
     for link in links:
         href = (link.get("attributes") or {}).get("href", "").strip()
-        if not href:
+        if not href or href.startswith("#"):
             continue
 
         target = urljoin(page.url, href)
