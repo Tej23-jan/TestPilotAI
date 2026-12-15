@@ -45,7 +45,7 @@ border-radius:9px;padding:15px;color:white;font-size:14px;outline:none}
 button{border:0;border-radius:9px;background:var(--accent);color:white;
 font-weight:700;padding:0 24px;cursor:pointer}
 button:disabled{opacity:.6;cursor:wait}
-.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0}
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:22px 0}
 .metric,.section{background:var(--panel);border:1px solid var(--border);
 border-radius:13px;padding:19px}
 .metric-label{color:var(--muted);font-size:12px}
@@ -128,6 +128,8 @@ max-height:350px;overflow:auto}
       <div class="metric-value" id="console">—</div><small>Browser errors</small></div>
     <div class="metric"><div class="metric-label">JAVASCRIPT ERRORS</div>
       <div class="metric-value" id="js">—</div><small>Page execution errors</small></div>
+    <div class="metric"><div class="metric-label">BROKEN LINKS</div>
+      <div class="metric-value" id="broken">—</div><small>Failed link checks</small></div>
   </div>
 
   <div class="content-grid">
@@ -216,16 +218,20 @@ async function startScan() {
     const selects = countValue(data, ["selects"]);
     const consoleErrors = countValue(data, ["console_errors"]);
     const jsErrors = countValue(data, ["page_errors"]);
+    const brokenLinks = countValue(data, ["broken_links_found", "broken_links"]);
+    const linksChecked = countValue(data, ["links_checked"]);
 
     document.getElementById("http").textContent = data.http_status ?? "—";
     document.getElementById("elements").textContent =
       buttons + links + inputs + textareas + selects;
     document.getElementById("console").textContent = consoleErrors;
     document.getElementById("js").textContent = jsErrors;
+    document.getElementById("broken").textContent = brokenLinks;
 
     document.getElementById("summary").innerHTML = `
       <div class="result-row"><span>Buttons detected</span><span class="pill">${buttons}</span></div>
       <div class="result-row"><span>Links detected</span><span class="pill">${links}</span></div>
+      <div class="result-row"><span>Links checked / broken</span><span class="pill">${linksChecked} / ${brokenLinks}</span></div>
       <div class="result-row"><span>Inputs detected</span><span class="pill">${inputs}</span></div>
       <div class="result-row"><span>Textareas / Selects</span><span class="pill">${textareas} / ${selects}</span></div>
       <div class="result-row"><span>Scan status</span><span class="pill">${data.status || "completed"}</span></div>`;
