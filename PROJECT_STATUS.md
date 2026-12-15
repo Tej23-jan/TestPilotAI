@@ -30,7 +30,7 @@ A practical website inspection and automated testing platform built with FastAPI
 - Default cap: 30 unique links; 3-second timeout per request.
 
 ### Accessibility, forms and SEO
-- Detects images with missing or blank alt text.
+- Detects images missing an alt attribute and reports empty alt attributes separately because they may be intentional for decorative images.
 - Extracts forms and their input, textarea, select and button fields.
 - Captures field labels, types, names, placeholders, required and disabled states.
 - Checks page title, title length, meta description, description length, HTML language and viewport metadata.
@@ -39,7 +39,7 @@ A practical website inspection and automated testing platform built with FastAPI
 ### Developer experience
 - Python dependency manifest in requirements.txt.
 - GitHub Actions workflow compiles the project and runs pytest on pushes and pull requests.
-- README setup and usage guide is being finalized.
+- README includes Windows setup, run, API and test instructions.
 
 ## Architecture
 
