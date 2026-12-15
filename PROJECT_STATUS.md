@@ -88,3 +88,24 @@ A practical website inspection and automated testing platform built with FastAPI
 - main contains DNS-aware SSRF protection and broken-link detection.
 - Current development branch: milestone/accessibility-forms-seo.
 - Merge this milestone only after local tests pass.
+
+## Exact Handover Checkpoint (15 December 2026)
+
+- Repository: https://github.com/Tej23-jan/TestPilotAI
+- Current local/user branch confirmed: `milestone/accessibility-forms-seo`
+- The user confirmed this branch is checked out and up to date with origin.
+- Current feature branch commit: `9e815af3380bb236b93dbc6da0735d60451a3a0a`
+- Pull request: https://github.com/Tej23-jan/TestPilotAI/pull/3
+- PR #3 is open and GitHub reports it mergeable.
+- Local validation of this branch is NOT YET CONFIRMED. The user must run:
+  `python -m compileall app tests`
+  `python -m pytest -v`
+- Do not merge PR #3 until local test output is reviewed and CI has completed successfully.
+- After successful tests and merge, update the user's local main branch with `git switch main` then `git pull origin main`.
+- The next development phase should prioritize MVP completion, not adding many optional features: verify the dashboard end-to-end, produce a useful HTML/JSON report, add only necessary end-to-end tests, resolve bugs, and finalize documentation.
+- Preserve the existing dashboard and API functionality. Do not rewrite the project or introduce paid services.
+- User is a beginner and prefers exact Windows PowerShell commands and direct GitHub-based code inspection rather than asking them to paste source files.
+
+### New-chat continuation instruction
+
+When continuing this project in a new ChatGPT conversation, first inspect this file and the latest GitHub state (branches, PR #3, CI run). Treat the above checkpoint as the starting point, verify whether the user has since run tests or merged changes, and continue from the first unfinished task. Do not assume local tests passed.
