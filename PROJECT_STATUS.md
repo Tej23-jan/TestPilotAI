@@ -35,7 +35,7 @@ A practical website inspection and automated testing platform built with FastAPI
 - Reports broken HTTP responses and request failures.
 - Follows redirects manually with per-hop URL validation and a redirect limit.
 - Ignores mailto:, tel:, javascript:, data:, blob: and fragment-only links.
-- Caps checks at 100 unique links per scan by default.
+- Caps checks at 30 unique links per scan by default, with a 3-second per-request timeout.
 
 ### Testing
 - Existing API, automation and security tests retained.
@@ -54,7 +54,7 @@ A practical website inspection and automated testing platform built with FastAPI
 ## Known Issues and Security Limitations
 
 - DNS checks reduce SSRF risk, but DNS time-of-check/time-of-use races can remain. Production deployments should additionally restrict outbound network access at the OS, container or network layer.
-- Link checking uses HTTP GET requests and may be slow on pages with many links; the default cap is 100 unique links.
+- Link checking uses sequential HTTP GET requests; the default cap is 30 unique links with a 3-second per-request timeout. Larger sites may need configurable limits or concurrent checks.
 - Some websites block automated link checks or return different results to HEAD/GET clients; results should be interpreted with response context.
 - Image accessibility, form extraction and metadata validation are not implemented.
 - Browser timeout and failure scenarios need further testing.
