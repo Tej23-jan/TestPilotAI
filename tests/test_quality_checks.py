@@ -18,8 +18,10 @@ def test_image_accessibility_finds_missing_and_blank_alt_text():
             page.set_content(html)
             result = inspect_images(page)
             assert result["images_checked"] == 3
-            assert result["images_missing_alt_count"] == 2
+            assert result["images_missing_alt_count"] == 1
             assert result["images_missing_alt"][0]["src"] == "/missing.png"
+            assert result["images_empty_alt_count"] == 1
+            assert result["images_empty_alt"][0]["src"] == "/blank.png"
         finally:
             browser.close()
 
