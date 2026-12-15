@@ -4,105 +4,87 @@
 
 A practical website inspection and automated testing platform built with FastAPI, Playwright and pytest.
 
-## Completed Features
+## Implemented Features
 
-### Backend and API
+### Website and browser inspection
 - FastAPI home, health-check and website scan endpoints.
-- Pydantic URL request validation.
-- Existing scan response fields preserved while adding inspection results.
-
-### Browser Automation
-- Playwright Chromium integration.
-- Website navigation, page title and HTTP status extraction.
-- Screenshot generation and unique scan IDs.
-- Browser console and JavaScript page error collection.
+- Playwright Chromium navigation, page title and HTTP status extraction.
+- Unique scan IDs and full-page screenshots.
+- Browser console errors and JavaScript page errors.
 - Structured extraction of buttons, links, inputs, textareas and selects.
-- Element attributes, text, visibility and enabled-state detection.
+- Element attributes, visible text, visibility and enabled-state information.
 
 ### Security
-- HTTP and HTTPS scheme enforcement.
-- URL credential rejection.
-- Localhost and local-domain rejection.
-- Literal private and reserved IP rejection.
-- DNS resolution checks reject private, reserved or mixed public/private results.
-- Browser request guard validates HTTP(S) navigations and resources.
+- HTTP/HTTPS scheme enforcement and URL credential rejection.
+- Localhost, local-domain, private and reserved IP rejection.
+- DNS resolution checks reject private, reserved or mixed public/private answers.
+- Browser request guard validates HTTP(S) navigations and resource requests.
 - Link checker validates each redirect destination before requesting it.
 - Browser-local about:, blob: and data: resources remain supported.
 
-### Link Inspection
-- Checks unique HTTP(S) anchor links.
-- Resolves relative links against the inspected page.
-- Reports broken HTTP responses and request failures.
-- Follows redirects manually with per-hop URL validation and a redirect limit.
+### Link inspection
+- Checks unique HTTP(S) links and resolves relative URLs.
+- Reports HTTP failures and request errors.
+- Manually follows redirects with per-hop validation and a redirect limit.
 - Ignores mailto:, tel:, javascript:, data:, blob: and fragment-only links.
-- Caps checks at 30 unique links per scan by default, with a 3-second per-request timeout.
+- Default cap: 30 unique links; 3-second timeout per request.
 
-### Testing
-- Existing API, automation and security tests retained.
-- Security regression tests passed locally: 14 tests before this link-checking milestone.
-- New link-checker unit tests added; local test execution is pending.
+### Accessibility, forms and SEO
+- Detects images with missing or blank alt text.
+- Extracts forms and their input, textarea, select and button fields.
+- Captures field labels, types, names, placeholders, required and disabled states.
+- Checks page title, title length, meta description, description length, HTML language and viewport metadata.
+- Dashboard displays link, image accessibility, form and SEO findings.
 
-## Current Architecture
+### Developer experience
+- Python dependency manifest in requirements.txt.
+- GitHub Actions workflow compiles the project and runs pytest on pushes and pull requests.
+- README setup and usage guide is being finalized.
 
-- app/main.py: FastAPI endpoints.
+## Architecture
+
+- app/main.py: FastAPI endpoints and dashboard route.
 - app/security.py: URL and DNS address validation.
-- app/automation.py: Playwright website inspection.
+- app/automation.py: Playwright website inspection orchestration.
 - app/link_checker.py: Safe HTTP(S) link checks.
-- tests/: API, security, automation and link-checker tests.
-- reports/: Generated screenshots and reports.
+- app/quality_checks.py: Image accessibility, form and SEO metadata checks.
+- app/dashboard.html: Existing dashboard and scan result presentation.
+- tests/: API, security, automation, link-checker and quality-check tests.
+- reports/: Generated screenshots.
 
-## Known Issues and Security Limitations
+## Known Limitations
 
 - DNS checks reduce SSRF risk, but DNS time-of-check/time-of-use races can remain. Production deployments should additionally restrict outbound network access at the OS, container or network layer.
-- Link checking uses sequential HTTP GET requests; the default cap is 30 unique links with a 3-second per-request timeout. Larger sites may need configurable limits or concurrent checks.
-- Some websites block automated link checks or return different results to HEAD/GET clients; results should be interpreted with response context.
-- Image accessibility, form extraction and metadata validation are not implemented.
-- Browser timeout and failure scenarios need further testing.
-- Concurrent scan handling is not implemented.
-- Existing Starlette/httpx TestClient deprecation warning may remain.
+- Link checking is sequential and capped at 30 unique links by default. Some sites block automated requests or require authentication.
+- SEO checks are basic technical guidance, not a complete search-engine ranking audit.
+- Missing alt text is a review finding; decorative images may intentionally use an empty alt attribute.
+- Form inspection is read-only; forms are never submitted.
+- Browser timeout, concurrent scan handling, scan history and production deployment hardening remain future work.
+- Existing Starlette/httpx TestClient deprecation warning may remain depending on installed versions.
 
-## MVP Development Roadmap
+## Current Validation State
 
-### Priority 1 - Core Inspection
-- Images missing alt attributes.
-- Form and form-field extraction.
-- Page title and metadata validation.
-- Improved JavaScript and console error reporting.
+- Previous local milestone: user reported 18 tests passed after broken-link detection.
+- New accessibility/form/SEO tests have been added in this branch and must be run locally before merge.
+- GitHub Actions workflow has been added; its run result must be checked after pushing the branch.
 
-### Priority 2 - Reporting and Usability
-- Stable JSON inspection reports.
-- HTML report generation.
-- Dashboard presentation for broken links and accessibility findings.
-- Documented Swagger workflow.
-- End-to-end tests using local HTML fixtures.
-- README with setup, run, test and demo instructions.
+## Remaining MVP Work
 
-### Future Development
-- Automated test generation and execution.
-- Element interaction engine and failure analysis.
-- Scan history.
-- PostgreSQL integration.
-- Docker deployment.
-- Optional AI-assisted analysis.
-- Next.js dashboard.
+1. Verify the new combined inspection milestone locally and merge it.
+2. Finalize README and dependency setup instructions.
+3. Add end-to-end tests using local HTML fixtures.
+4. Improve report presentation and add downloadable HTML report if time permits.
+5. Perform final clean setup, dashboard scan and documentation review.
 
 ## Technical Decisions
 
-- Python 3.12.
-- FastAPI backend.
-- Playwright synchronous API for browser automation and HTTP requests.
-- Pytest for automated testing.
-- Modular backend architecture.
+- Python 3.12, FastAPI, Playwright synchronous API and pytest.
 - Free and open-source dependencies.
-- Avoid dependency upgrades unless a verified compatibility issue requires them.
+- Preserve existing API response fields and dashboard behavior.
+- Avoid unnecessary framework migrations or paid services.
 
-## Repository Synchronization
+## Repository Workflow
 
-- Current main includes the merged DNS-aware SSRF protection milestone.
-- Current development branch: milestone/broken-link-detection.
-- Preserve existing functionality and API response fields.
+- main contains DNS-aware SSRF protection and broken-link detection.
+- Current development branch: milestone/accessibility-forms-seo.
 - Merge this milestone only after local tests pass.
-
-## Current Milestone
-
-DNS-aware URL validation and browser request filtering merged into main. Broken-link detection implemented on a separate development branch; local test execution and review are pending.
