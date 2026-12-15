@@ -5,6 +5,7 @@ from uuid import uuid4
 from playwright.sync_api import sync_playwright
 
 from app.link_checker import check_page_links
+from app.quality_checks import inspect_forms, inspect_images, inspect_metadata
 from app.security import validate_target_url
 
 
@@ -137,6 +138,11 @@ def inspect_website(url: str) -> dict:
             # Check unique HTTP(S) anchors; each redirect hop is validated.
             link_results = check_page_links(page, links)
 
+            # Accessibility, form structure and basic SEO metadata checks.
+            image_results = inspect_images(page)
+            form_results = inspect_forms(page)
+            metadata_results = inspect_metadata(page)
+
             # Preserve existing screenshot functionality
             page.screenshot(
                 path=str(screenshot_path),
@@ -165,6 +171,9 @@ def inspect_website(url: str) -> dict:
 
                 # New broken-link inspection fields
                 **link_results,
+                **image_results,
+                **form_results,
+                "seo": metadata_results,
 
                 "console_errors": console_errors,
                 "page_errors": page_errors,
