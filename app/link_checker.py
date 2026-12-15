@@ -14,8 +14,8 @@ IGNORED_SCHEMES = {"mailto", "tel", "javascript", "data", "blob"}
 def check_page_links(
     page,
     links: list,
-    max_links: int = 100,
-    timeout_ms: int = 10000,
+    max_links: int = 30,
+    timeout_ms: int = 3000,
     max_redirects: int = 5,
 ) -> dict:
     """Check unique HTTP(S) links without following unvalidated redirects.
