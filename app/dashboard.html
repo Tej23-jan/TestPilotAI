@@ -45,7 +45,7 @@ border-radius:9px;padding:15px;color:white;font-size:14px;outline:none}
 button{border:0;border-radius:9px;background:var(--accent);color:white;
 font-weight:700;padding:0 24px;cursor:pointer}
 button:disabled{opacity:.6;cursor:wait}
-.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:22px 0}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px;margin:22px 0}
 .metric,.section{background:var(--panel);border:1px solid var(--border);
 border-radius:13px;padding:19px}
 .metric-label{color:var(--muted);font-size:12px}
@@ -130,6 +130,9 @@ max-height:350px;overflow:auto}
       <div class="metric-value" id="js">—</div><small>Page execution errors</small></div>
     <div class="metric"><div class="metric-label">BROKEN LINKS</div>
       <div class="metric-value" id="broken">—</div><small>Failed link checks</small></div>
+    <div class="metric"><div class="metric-label">MISSING IMAGE ALT</div><div class="metric-value" id="missingAlt">—</div><small>Accessibility findings</small></div>
+    <div class="metric"><div class="metric-label">FORMS</div><div class="metric-value" id="forms">—</div><small>Detected forms</small></div>
+    <div class="metric"><div class="metric-label">SEO ISSUES</div><div class="metric-value" id="seoIssues">—</div><small>Metadata findings</small></div>
   </div>
 
   <div class="content-grid">
@@ -150,6 +153,11 @@ max-height:350px;overflow:auto}
     <h3>↗ &nbsp; Broken Link Findings</h3>
     <div id="brokenDetails" class="empty">Broken-link findings will appear after a scan.</div>
   </section>
+  <div class="content-grid" style="margin-top:15px">
+    <section class="section"><h3>◇ &nbsp; Image Accessibility</h3><div id="imageDetails" class="empty">Image findings appear after a scan.</div></section>
+    <section class="section"><h3>⌘ &nbsp; SEO & Metadata</h3><div id="seoDetails" class="empty">Metadata findings appear after a scan.</div></section>
+  </div>
+  <section class="section" style="margin-top:15px"><h3>▤ &nbsp; Forms & Fields</h3><div id="formDetails" class="empty">Form results appear after a scan.</div></section>
 
   <section class="section" style="margin-top:15px">
     <h3>▤ &nbsp; Complete Scan Data</h3>
@@ -225,6 +233,9 @@ async function startScan() {
     const jsErrors = countValue(data, ["page_errors"]);
     const brokenLinks = countValue(data, ["broken_links_found", "broken_links"]);
     const linksChecked = countValue(data, ["links_checked"]);
+    const missingAlt = countValue(data, ["images_missing_alt_count", "images_missing_alt"]);
+    const formsFound = countValue(data, ["forms_found"]);
+    const seoIssues = countValue(data.seo || {}, ["issues_found", "issues"]);
 
     document.getElementById("http").textContent = data.http_status ?? "—";
     document.getElementById("elements").textContent =
@@ -232,6 +243,9 @@ async function startScan() {
     document.getElementById("console").textContent = consoleErrors;
     document.getElementById("js").textContent = jsErrors;
     document.getElementById("broken").textContent = brokenLinks;
+    document.getElementById("missingAlt").textContent = missingAlt;
+    document.getElementById("forms").textContent = formsFound;
+    document.getElementById("seoIssues").textContent = seoIssues;
 
     document.getElementById("summary").innerHTML = `
       <div class="result-row"><span>Buttons detected</span><span class="pill">${buttons}</span></div>
@@ -255,6 +269,28 @@ async function startScan() {
             <span class="pill">${escapeHtml(item.http_status ?? item.reason ?? "Failed")}</span>
           </div>`).join("")
       : `<div class="empty">No broken links found in ${linksChecked} checked links.</div>`;
+
+    const missingImages = data.images_missing_alt || [];
+    document.getElementById("imageDetails").innerHTML = missingImages.length
+      ? missingImages.slice(0, 20).map(item => \`
+          <div class="result-row"><span>Image \${item.index + 1}: \${escapeHtml(item.src || "Source unavailable")}</span><span class="pill">Missing alt</span></div>\`).join("") + (missingImages.length > 20 ? \`<div class="empty">Showing 20 of \${missingImages.length} findings.</div>\` : "")
+      : \`<div class="empty">All \${data.images_checked || 0} inspected images have non-empty alt text.</div>\`;
+
+    const seo = data.seo || {};
+    const seoIssuesList = seo.issues || [];
+    document.getElementById("seoDetails").innerHTML = \`
+      <div class="result-row"><span>Page title</span><span>\${escapeHtml(seo.title || "Missing")}</span></div>
+      <div class="result-row"><span>Meta description</span><span>\${seo.description ? "Present (" + seo.description_length + " chars)" : "Missing"}</span></div>
+      <div class="result-row"><span>HTML language</span><span>\${escapeHtml(seo.language || "Missing")}</span></div>
+      <div class="result-row"><span>Canonical URL</span><span>\${escapeHtml(seo.canonical_url || "Not set")}</span></div>
+      \${seoIssuesList.length ? seoIssuesList.map(issue => \`<div class="result-row"><span>\${escapeHtml(issue.message)}</span><span class="pill">Review</span></div>\`).join("") : \`<div class="empty">No basic metadata issues detected.</div>\`}\`;
+
+    const forms = data.forms || [];
+    document.getElementById("formDetails").innerHTML = forms.length
+      ? forms.map(form => \`
+          <div class="result-row"><strong>Form \${form.index + 1}\${form.id ? " · " + escapeHtml(form.id) : ""}</strong><span>\${escapeHtml(form.method.toUpperCase())} · \${form.fields.length} fields</span></div>
+          \${form.fields.map(field => \`<div class="result-row"><span>\${escapeHtml(field.label || field.name || field.id || field.tag)} (\${escapeHtml(field.type || field.tag)})\${field.required ? " · Required" : ""}</span><span>\${field.disabled ? "Disabled" : "Available"}</span></div>\`).join("")}\`).join("")
+      : \`<div class="empty">No forms detected.</div>\`;
 
     document.getElementById("raw").textContent = JSON.stringify(data, null, 2);
   } catch (err) {
