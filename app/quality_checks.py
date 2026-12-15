@@ -6,7 +6,7 @@ def inspect_images(page) -> dict:
     images = page.locator("img").evaluate_all(
         """elements => elements.map((image, index) => ({
             index,
-            src: image.currentSrc || image.getAttribute("src") || "",
+            src: image.getAttribute("src") || image.currentSrc || "",
             alt: image.getAttribute("alt"),
             has_alt: image.hasAttribute("alt"),
             visible: (() => {
@@ -18,14 +18,17 @@ def inspect_images(page) -> dict:
             })()
         }))"""
     )
-    missing = [
+    missing = [image for image in images if not image["has_alt"]]
+    empty_alt = [
         image for image in images
-        if not image["has_alt"] or not (image["alt"] or "").strip()
+        if image["has_alt"] and not (image["alt"] or "").strip()
     ]
     return {
         "images_checked": len(images),
         "images_missing_alt": missing,
         "images_missing_alt_count": len(missing),
+        "images_empty_alt": empty_alt,
+        "images_empty_alt_count": len(empty_alt),
     }
 
 
