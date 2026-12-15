@@ -80,3 +80,56 @@ def test_reject_unresolvable_hostname(monkeypatch):
 def test_reject_malformed_port():
     with pytest.raises(ValueError, match="malformed"):
         validate_target_url("https://example.com:invalid")
+
+
+def test_browser_request_guard_blocks_private_target(monkeypatch):
+    from app.automation import _guard_browser_request
+
+    class FakeRequest:
+        url = "http://internal.example"
+
+    class FakeRoute:
+        request = FakeRequest()
+        aborted = None
+        continued = False
+
+        def abort(self, error_code):
+            self.aborted = error_code
+
+        def continue_(self):
+            self.continued = True
+
+    monkeypatch.setattr(
+        socket,
+        "getaddrinfo",
+        lambda *args, **kwargs: _dns_result("10.0.0.8"),
+    )
+    route = FakeRoute()
+
+    _guard_browser_request(route)
+
+    assert route.aborted == "blockedbyclient"
+    assert route.continued is False
+
+
+def test_browser_request_guard_allows_browser_local_data_url():
+    from app.automation import _guard_browser_request
+
+    class FakeRequest:
+        url = "data:text/plain,hello"
+
+    class FakeRoute:
+        request = FakeRequest()
+        continued = False
+
+        def abort(self, error_code):
+            raise AssertionError("A data URL should not be aborted")
+
+        def continue_(self):
+            self.continued = True
+
+    route = FakeRoute()
+
+    _guard_browser_request(route)
+
+    assert route.continued is True
