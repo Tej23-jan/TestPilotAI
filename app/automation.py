@@ -9,6 +9,58 @@ REPORT_DIR = Path("reports")
 REPORT_DIR.mkdir(exist_ok=True)
 
 
+def extract_elements(page, selector: str) -> list:
+    """
+    Extract structured information about matching HTML elements.
+    """
+
+    return page.locator(selector).evaluate_all(
+        """
+        elements => elements.map(element => {
+            const style = window.getComputedStyle(element);
+            const rect = element.getBoundingClientRect();
+
+            const visible = (
+                style.display !== "none" &&
+                style.visibility !== "hidden" &&
+                style.visibility !== "collapse" &&
+                style.opacity !== "0" &&
+                rect.width > 0 &&
+                rect.height > 0 &&
+                element.getClientRects().length > 0
+            );
+
+            const attributes = {};
+
+            for (const attribute of element.attributes) {
+                attributes[attribute.name] = attribute.value;
+            }
+
+            const visibleText = (element.innerText || "").trim();
+            const inputValue = (element.value || "").trim();
+            const ariaLabel = (
+                element.getAttribute("aria-label") || ""
+            ).trim();
+
+            const text = visibleText || inputValue || ariaLabel;
+
+            const enabled = (
+                !element.matches(":disabled") &&
+                element.getAttribute("aria-disabled") !== "true"
+            );
+
+            return {
+                tag: element.tagName.toLowerCase(),
+                text: text,
+                attributes: attributes,
+                visible: visible,
+                enabled: enabled
+            };
+        })
+        """
+    )
+
+
 def inspect_website(url: str) -> dict:
     run_id = str(uuid4())
 
@@ -45,10 +97,14 @@ def inspect_website(url: str) -> dict:
 
             title = page.title()
 
-            buttons = page.locator("button").count()
-            links = page.locator("a").count()
-            inputs = page.locator("input").count()
+            # Structured element detection
+            buttons = extract_elements(page, "button")
+            links = extract_elements(page, "a")
+            inputs = extract_elements(page, "input")
+            textareas = extract_elements(page, "textarea")
+            selects = extract_elements(page, "select")
 
+            # Preserve existing screenshot functionality
             page.screenshot(
                 path=str(screenshot_path),
                 full_page=True
@@ -59,9 +115,21 @@ def inspect_website(url: str) -> dict:
                 "url": url,
                 "title": title,
                 "http_status": response.status if response else None,
-                "buttons_found": buttons,
-                "links_found": links,
-                "inputs_found": inputs,
+
+                # Existing count fields retained for compatibility
+                "buttons_found": len(buttons),
+                "links_found": len(links),
+                "inputs_found": len(inputs),
+
+                # New structured element information
+                "elements": {
+                    "buttons": buttons,
+                    "links": links,
+                    "inputs": inputs,
+                    "textareas": textareas,
+                    "selects": selects
+                },
+
                 "console_errors": console_errors,
                 "page_errors": page_errors,
                 "screenshot": str(screenshot_path),

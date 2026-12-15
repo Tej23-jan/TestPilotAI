@@ -5,6 +5,9 @@ from pydantic import BaseModel, HttpUrl
 from app.security import validate_target_url
 from app.automation import inspect_website
 
+from pathlib import Path
+from fastapi.responses import HTMLResponse
+
 app = FastAPI(
     title="TestPilot AI",
     description="Autonomous Software Testing Platform",
@@ -24,6 +27,10 @@ def home():
         "version": "1.0.0"
     }
 
+DASHBOARD_FILE = Path(__file__).with_name("dashboard.html")
+@app.get("/dashboard", response_class=HTMLResponse)
+def dashboard():
+    return DASHBOARD_FILE.read_text(encoding="utf-8")
 
 @app.get("/health")
 def health():
