@@ -271,26 +271,31 @@ async function startScan() {
       : `<div class="empty">No broken links found in ${linksChecked} checked links.</div>`;
 
     const missingImages = data.images_missing_alt || [];
-    document.getElementById("imageDetails").innerHTML = missingImages.length
-      ? missingImages.slice(0, 20).map(item => \`
-          <div class="result-row"><span>Image \${item.index + 1}: \${escapeHtml(item.src || "Source unavailable")}</span><span class="pill">Missing alt</span></div>\`).join("") + (missingImages.length > 20 ? \`<div class="empty">Showing 20 of \${missingImages.length} findings.</div>\` : "")
-      : \`<div class="empty">All \${data.images_checked || 0} inspected images have non-empty alt text.</div>\`;
-
+    const emptyAltImages = data.images_empty_alt || [];
+    const imageFindings = [
+      ...missingImages.map(item => ({...item, finding: "Missing alt"})),
+      ...emptyAltImages.map(item => ({...item, finding: "Empty alt (may be decorative)"}))
+    ];
+    document.getElementById("imageDetails").innerHTML = imageFindings.length
+      ? imageFindings.slice(0, 20).map(item =>
+          '<div class="result-row"><span>Image ' + (item.index + 1) + ': ' + escapeHtml(item.src || "Source unavailable") + '</span><span class="pill">' + item.finding + '</span></div>').join("") +
+          (imageFindings.length > 20 ? '<div class="empty">Showing 20 of ' + imageFindings.length + ' items.</div>' : "")
+      : '<div class="empty">All ' + (data.images_checked || 0) + ' inspected images have alt attributes.</div>';
     const seo = data.seo || {};
     const seoIssuesList = seo.issues || [];
-    document.getElementById("seoDetails").innerHTML = \`
-      <div class="result-row"><span>Page title</span><span>\${escapeHtml(seo.title || "Missing")}</span></div>
-      <div class="result-row"><span>Meta description</span><span>\${seo.description ? "Present (" + seo.description_length + " chars)" : "Missing"}</span></div>
-      <div class="result-row"><span>HTML language</span><span>\${escapeHtml(seo.language || "Missing")}</span></div>
-      <div class="result-row"><span>Canonical URL</span><span>\${escapeHtml(seo.canonical_url || "Not set")}</span></div>
-      \${seoIssuesList.length ? seoIssuesList.map(issue => \`<div class="result-row"><span>\${escapeHtml(issue.message)}</span><span class="pill">Review</span></div>\`).join("") : \`<div class="empty">No basic metadata issues detected.</div>\`}\`;
+    document.getElementById("seoDetails").innerHTML = `
+      <div class="result-row"><span>Page title</span><span>${escapeHtml(seo.title || "Missing")}</span></div>
+      <div class="result-row"><span>Meta description</span><span>${seo.description ? "Present (" + seo.description_length + " chars)" : "Missing"}</span></div>
+      <div class="result-row"><span>HTML language</span><span>${escapeHtml(seo.language || "Missing")}</span></div>
+      <div class="result-row"><span>Canonical URL</span><span>${escapeHtml(seo.canonical_url || "Not set")}</span></div>
+      ${seoIssuesList.length ? seoIssuesList.map(issue => `<div class="result-row"><span>${escapeHtml(issue.message)}</span><span class="pill">Review</span></div>`).join("") : `<div class="empty">No basic metadata issues detected.</div>`}`;
 
     const forms = data.forms || [];
     document.getElementById("formDetails").innerHTML = forms.length
-      ? forms.map(form => \`
-          <div class="result-row"><strong>Form \${form.index + 1}\${form.id ? " · " + escapeHtml(form.id) : ""}</strong><span>\${escapeHtml(form.method.toUpperCase())} · \${form.fields.length} fields</span></div>
-          \${form.fields.map(field => \`<div class="result-row"><span>\${escapeHtml(field.label || field.name || field.id || field.tag)} (\${escapeHtml(field.type || field.tag)})\${field.required ? " · Required" : ""}</span><span>\${field.disabled ? "Disabled" : "Available"}</span></div>\`).join("")}\`).join("")
-      : \`<div class="empty">No forms detected.</div>\`;
+      ? forms.map(form => `
+          <div class="result-row"><strong>Form ${form.index + 1}${form.id ? " · " + escapeHtml(form.id) : ""}</strong><span>${escapeHtml(form.method.toUpperCase())} · ${form.fields.length} fields</span></div>
+          ${form.fields.map(field => `<div class="result-row"><span>${escapeHtml(field.label || field.name || field.id || field.tag)} (${escapeHtml(field.type || field.tag)})${field.required ? " · Required" : ""}</span><span>${field.disabled ? "Disabled" : "Available"}</span></div>`).join("")}`).join("")
+      : `<div class="empty">No forms detected.</div>`;
 
     document.getElementById("raw").textContent = JSON.stringify(data, null, 2);
   } catch (err) {
