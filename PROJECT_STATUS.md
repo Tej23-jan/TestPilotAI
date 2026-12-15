@@ -1,67 +1,64 @@
+# TestPilotAI — Project Status
 
-# TestPilot AI — Project Status
+## Project Goal
+A practical website inspection and automated testing platform built with FastAPI, Playwright and pytest.
 
-## Project Overview
-Autonomous AI Software Testing & Quality Engineering Platform.
+## Completed and verified locally (user-reported)
+- FastAPI home endpoint.
+- Health endpoint.
+- Website scan endpoint foundation.
+- Playwright Chromium navigation and screenshot capture.
+- Page title and HTTP response status extraction.
+- Browser console error and JavaScript page error collection.
+- Structured element extraction for buttons, links, inputs, textareas and selects.
+- Element text and HTML attribute extraction.
+- Basic visibility and enabled/disabled detection.
+- URL validation tests: valid HTTPS, localhost rejection, private IP rejection and invalid scheme rejection.
+- API and structured element detection tests passed.
+- Existing Starlette/httpx TestClient deprecation warning is non-blocking; dependency changes are deferred.
 
-## Completed Features
-- FastAPI application initialized.
-- Home endpoint implemented.
-- Health-check endpoint implemented.
-- Website scan endpoint implemented.
-- Pydantic URL request validation.
-- Initial target URL security validation.
-- Playwright Chromium integration.
-- Website navigation and page title extraction.
-- HTTP status extraction.
-- Button, link and input counting.
-- Browser console error collection.
-- JavaScript page error collection.
-- Screenshot generation.
-- Unique scan ID generation.
-- Successfully inspected https://example.com/.
-- Swagger API documentation verified.
+## Important Repository Synchronization Note
+The latest structured element detection code and its tests were provided as local changes by the developer, but the GitHub main branch inspected during this update still contains an older app/automation.py without extract_elements. Keep the local working copy as the source of truth until those changes are committed and pushed. Do not overwrite local files with the older remote versions.
 
-## Current Architecture
-- app/main.py: FastAPI endpoints.
-- app/security.py: Target URL validation.
-- app/automation.py: Playwright website inspection.
-- tests/test_api.py: API tests.
-- tests/test_security.py: Security tests.
-- reports/: Generated screenshots.
+## 48-Hour MVP Scope
+Priority 1:
+- Broken-link detection with HTTP status and request errors.
+- Images missing alt attributes.
+- Form and field extraction.
+- Page title and metadata checks.
+- Clear console and JavaScript error reporting.
 
-## Pending Features
-- Comprehensive interactive element detection.
-- Element attributes and visibility detection.
-- Navigation and redirect security.
-- Stronger DNS and IP security validation.
-- Automated test generation.
-- Automated test execution.
-- Failure analysis.
-- Detailed HTML/JSON reports.
-- AI integration.
-- Next.js dashboard.
-- PostgreSQL integration.
-- Docker deployment.
+Priority 2:
+- Stable JSON inspection report.
+- Minimal usable dashboard or documented Swagger workflow.
+- End-to-end tests using local HTML fixtures.
+- README with setup, run, test and demo instructions.
 
-## Known Issues / Verification Needed
-- Existing Pytest tests not yet verified.
-- Dependency versions not yet recorded.
-- Browser timeout and failure scenarios need testing.
-- URL validation needs stronger protection against DNS resolution and redirects.
-- Concurrent scan handling not implemented.
+## Deferred
+- Full AI-generated test cases.
+- PostgreSQL and authentication.
+- Docker/cloud deployment.
+- Complex multi-agent architecture.
+- Advanced dashboard features.
+- Large-scale concurrent scanning.
+
+## Architecture
+- app/main.py: FastAPI routes.
+- app/security.py: target URL validation.
+- app/automation.py: Playwright inspection.
+- app/text/text_automation.py: structured element detection test (local working copy).
+- tests/: automated tests.
+- reports/: generated scan artifacts.
 
 ## Technical Decisions
 - Python 3.12.
-- FastAPI for backend APIs.
-- Playwright synchronous API for initial browser automation.
-- Pytest for automated testing.
-- Modular backend architecture.
-- Free and open-source dependencies.
+- FastAPI.
+- Playwright synchronous API for the current MVP.
+- pytest.
+- Avoid dependency upgrades unless a verified compatibility issue requires them.
 
 ## Current Milestone
-Basic website inspection successfully demonstrated.
+Core browser inspection and structured element detection are reported passing locally. The GitHub main branch must be synchronized with the local working copy.
 
-## Next Implementation Task
-Verify existing automated tests and dependencies.
-Then improve interactive element detection and browser security.
+## Next Task
+Implement the remaining inspection checks in small, testable steps, beginning with broken links. Preserve existing scan response fields and security validation.
