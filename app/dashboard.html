@@ -147,6 +147,11 @@ max-height:350px;overflow:auto}
   </div>
 
   <section class="section" style="margin-top:15px">
+    <h3>↗ &nbsp; Broken Link Findings</h3>
+    <div id="brokenDetails" class="empty">Broken-link findings will appear after a scan.</div>
+  </section>
+
+  <section class="section" style="margin-top:15px">
     <h3>▤ &nbsp; Complete Scan Data</h3>
     <div class="subtitle">Detailed output returned by the inspection engine.</div>
     <pre id="raw">Waiting for your first scan...</pre>
@@ -241,6 +246,15 @@ async function startScan() {
       <div class="result-row"><span>Website URL</span><span>${escapeHtml(data.url || url)}</span></div>
       <div class="result-row"><span>HTTP response</span><span>${data.http_status ?? "Unknown"}</span></div>
       <div class="result-row"><span>Scan ID</span><span>${escapeHtml(data.run_id || "—")}</span></div>`;
+
+    const brokenDetails = data.broken_links || [];
+    document.getElementById("brokenDetails").innerHTML = brokenDetails.length
+      ? brokenDetails.map(item => `
+          <div class="result-row">
+            <span>${escapeHtml(item.text || "Link")}: ${escapeHtml(item.url)}</span>
+            <span class="pill">${escapeHtml(item.http_status ?? item.reason ?? "Failed")}</span>
+          </div>`).join("")
+      : `<div class="empty">No broken links found in ${linksChecked} checked links.</div>`;
 
     document.getElementById("raw").textContent = JSON.stringify(data, null, 2);
   } catch (err) {
