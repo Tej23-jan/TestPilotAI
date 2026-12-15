@@ -1,12 +1,35 @@
-
 from pathlib import Path
+from urllib.parse import urlparse
 from uuid import uuid4
 
 from playwright.sync_api import sync_playwright
 
+from app.security import validate_target_url
+
 
 REPORT_DIR = Path("reports")
 REPORT_DIR.mkdir(exist_ok=True)
+
+# These schemes are browser-local resources and do not make network requests.
+SAFE_NON_NETWORK_SCHEMES = {"about", "blob", "data"}
+
+
+def _guard_browser_request(route) -> None:
+    """Allow only safe browser-local URLs or validated public HTTP(S) targets."""
+    request_url = route.request.url
+    scheme = urlparse(request_url).scheme.lower()
+
+    if scheme in SAFE_NON_NETWORK_SCHEMES:
+        route.continue_()
+        return
+
+    try:
+        validate_target_url(request_url)
+    except ValueError:
+        route.abort("blockedbyclient")
+        return
+
+    route.continue_()
 
 
 def extract_elements(page, selector: str) -> list:
@@ -62,8 +85,11 @@ def extract_elements(page, selector: str) -> list:
 
 
 def inspect_website(url: str) -> dict:
-    run_id = str(uuid4())
+    # Validate before starting Chromium; the route below repeats validation
+    # for every HTTP(S) request, including redirect destinations and assets.
+    validate_target_url(url)
 
+    run_id = str(uuid4())
     screenshot_path = REPORT_DIR / f"{run_id}.png"
 
     console_errors = []
@@ -75,6 +101,9 @@ def inspect_website(url: str) -> dict:
         page = browser.new_page(
             viewport={"width": 1366, "height": 768}
         )
+
+        # Guard every outbound browser request, not just the initial URL.
+        page.route("**/*", _guard_browser_request)
 
         page.on(
             "console",
